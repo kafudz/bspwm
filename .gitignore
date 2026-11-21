@@ -29,6 +29,7 @@ bspc-*
 bench_*.json
 isolated_bench_*.json
 optimization_bench_*.json
+simple_optimization_results.json
 performance-comparison.md
 
 # Microbenchmark binaries

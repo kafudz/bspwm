@@ -6,7 +6,6 @@
 #define BSPWM_BACKEND_X11_H
 
 #include <xcb/xcb.h>
-#include <xcb/xcb_aux.h>
 #include <xcb/xcb_icccm.h>
 #include <xcb/xcb_ewmh.h>
 #include <xcb/xcb_event.h>

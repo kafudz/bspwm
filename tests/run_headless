@@ -275,8 +275,8 @@ assert_eq "new-form rule removed by its cause" "no" "$G"
 $BSPC rule -r RuleTestA >/dev/null 2>&1 || true
 $BSPC rule -r head >/dev/null 2>&1 || true  # drop the regex rule too
 
-# Real window matched by class gets the consequence applied (x11 only:
-# the test client sets WM_CLASS; the wl client uses app_id differently).
+# Real window matched by class gets the consequence applied; the test client
+# sets WM_CLASS, which is what the class rule matches on.
 if [ -f ./test_window ]; then
 	$BSPC rule -a class=RuleFloat state=floating >/dev/null 2>&1 || true
 	FLOAT_BEFORE=$($BSPC query -N -n .floating 2>/dev/null | wc -l)

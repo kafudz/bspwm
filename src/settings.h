@@ -76,7 +76,7 @@
 #define MAX_TILES_PER_DESKTOP_LIMIT 64
 
 /* Windows-like snap behavior */
-#define EDGE_SNAP_ENABLED           true
+#define EDGE_SNAP_ENABLED           false
 #define EDGE_SNAP_THRESHOLD         20
 #define RAISE_FLOATING_ON_CLICK     true
 /* Inter-window magnetism: a floating window's edges stick to the work area and

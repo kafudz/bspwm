@@ -881,7 +881,7 @@ Global Settings
 	Also raise a floating window when it is clicked, rather than only focusing it. Defaults to *true*.
 
 'edge_snap_enabled'::
-	Enable Windows-style edge snapping: dragging a window against a screen edge or corner snaps it to that region on release. See also *--snap* under *Node*. Defaults to *true*.
+	Enable Windows-style edge snapping: dragging a window against a screen edge or corner snaps it to that region on release. See also *--snap* under *Node*. Defaults to *false*.
 
 'edge_snap_threshold'::
 	Distance in pixels from a monitor edge at which a drag enters a snap zone. Defaults to *20*.

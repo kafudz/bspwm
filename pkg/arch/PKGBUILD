@@ -1,42 +1,18 @@
 # Maintainer: kafudz <kafudzsocial@gmail.com>
-#
-# Default build:   makepkg -si
-# Fil-C build:     _filc=1 FILC_HOME=/path/to/filc-X.Y-linux-x86_64 makepkg -si
-#
-# The Fil-C variant (https://fil-c.org) is a memory-safe build: out-of-bounds
-# accesses panic instead of corrupting memory. It needs the unpacked Fil-C
-# "pizfix" distribution at $FILC_HOME (compiler: $FILC_HOME/build/bin/clang),
-# installs as bspwm-kafudz-filc-git, and conflicts with the normal package.
-# Fil-C programs find their shared libraries in $FILC_HOME/pizfix/lib, so that
-# tree has to stay in place at run time, and libxcb, xcb-util* and
-# libxkbcommon must be Fil-C builds there (the distro's copies are not).
 
 _pkgname=bspwm
-_filc=${_filc:-0}
-
-if [[ $_filc == 1 ]]; then
-	pkgname=bspwm-kafudz-filc-git
-	pkgdesc="Tiling window manager based on binary space partitioning (kafudz git version, built with Fil-C memory safety)"
-	arch=('x86_64' 'aarch64')
-	# Fil-C binaries are not ordinary ELF objects as far as strip is concerned,
-	# and there is nothing useful to split into a debug package.
-	options=('!strip' '!debug')
-	_conflicts=('bspwm-kafudz-git')
-else
-	pkgname=bspwm-kafudz-git
-	pkgdesc="Tiling window manager based on binary space partitioning (kafudz git version)"
-	arch=('x86_64')
-	_conflicts=('bspwm-kafudz-filc-git')
-fi
+pkgname=bspwm-kafudz-git
 pkgver=1.7.5
 pkgrel=1
+pkgdesc="Tiling window manager based on binary space partitioning (kafudz git version)"
+arch=('x86_64')
 url="https://github.com/kafudz/bspwm"
 license=('BSD-2-Clause')
 depends=('libxcb' 'xcb-util' 'xcb-util-keysyms' 'xcb-util-wm' 'libxkbcommon')
-makedepends=('git' 'clang')
+makedepends=('git')
 optdepends=('sxhkd: keybinding daemon')
 provides=("${_pkgname}=${pkgver%%.r*}")
-conflicts=("${_pkgname}" "${_conflicts[@]}")
+conflicts=("${_pkgname}")
 source=("${_pkgname}::git+${url}.git#branch=master")
 sha256sums=('SKIP')
 
@@ -53,43 +29,15 @@ pkgver() {
 	fi
 }
 
-# Fil-C mode only: locate the compiler and drop makepkg's CFLAGS/LDFLAGS,
-# which are tuned for GCC and may name options the Fil-C clang rejects. The
-# Makefile supplies its own hardening flags.
-_filc_setup() {
-	if [[ $_filc != 1 ]]; then
-		return 0
-	fi
-	if [[ -z ${FILC_HOME:-} || ! -x ${FILC_HOME}/build/bin/clang ]]; then
-		error "_filc=1 needs FILC_HOME pointing at an unpacked Fil-C distribution (build/bin/clang not found)"
-		return 1
-	fi
-	_filc_cc="${FILC_HOME}/build/bin/clang"
-	unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
-}
-
 build() {
 	cd "${srcdir}/${_pkgname}"
-	_filc_setup || return 1
-	if [[ $_filc == 1 ]]; then
-		make filc FILC="${_filc_cc}"
-	else
-		make
-	fi
+	make
 }
 
 check() {
 	cd "${srcdir}/${_pkgname}"
-	_filc_setup || return 1
-	local tests=(test_rule_match test_magnet test_jsmn test_geometry test_parse test_filc)
-	# Under Fil-C the unit tests run memory-checked as well.
-	if [[ $_filc == 1 ]]; then
-		make -C tests CC="${_filc_cc}" "${tests[@]}"
-	else
-		make -C tests "${tests[@]}"
-	fi
-	local test
-	for test in "${tests[@]}"; do
+	make -C tests test_rule_match test_magnet test_jsmn test_geometry test_parse
+	for test in test_rule_match test_magnet test_jsmn test_geometry test_parse; do
 		"tests/$test"
 	done
 }

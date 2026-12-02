@@ -39,7 +39,6 @@
 #include "parse.h"
 #include "settings.h"
 #include "rule.h"
-#include "filc.h"
 
 rule_t *make_rule(void)
 {
@@ -271,7 +270,7 @@ event_queue_t *make_event_queue(void *evt)
     if (!eq) return NULL;
 
     /* Copy up to 64 bytes of event data (fits an xcb event) */
-    bspwm_memcpy(eq->data, evt, sizeof(eq->data));
+    memcpy(eq->data, evt, sizeof(eq->data));
 
     eq->prev = eq->next = NULL;
     return eq;
@@ -398,7 +397,7 @@ void parse_keys_values(char *buf, rule_consequence_t *csq)
     if (buf_copy == NULL)
         return;
 
-    bspwm_memcpy(buf_copy, buf, len);
+    memcpy(buf_copy, buf, len);
     buf_copy[len] = '\0';
 
     char *key = strtok(buf_copy, CSQ_BLK);
@@ -586,7 +585,6 @@ void parse_rule_consequence(int fd, rule_consequence_t *csq)
      * EAGAIN, not EOF: a rule command that backgrounds a child can keep the
      * write end open indefinitely without ever sending another byte. */
     for (;;) {
-        filc_check_rw(data + total_read, sizeof(data) - total_read - 1);
         ssize_t nb = read(fd, data + total_read, sizeof(data) - total_read - 1);
         if (nb > 0) {
             total_read += (size_t)nb;

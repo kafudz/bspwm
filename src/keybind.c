@@ -35,7 +35,6 @@
 #include "helpers.h"
 #include "messages.h"
 #include "keybind.h"
-#include "filc.h"
 
 keybind_table_t keybind_table;
 
@@ -58,7 +57,7 @@ bool keybind_add(uint32_t modifiers, uint32_t keysym, const char *command)
 	keybind_t *kb = &keybind_table.binds[keybind_table.count++];
 	kb->modifiers = modifiers;
 	kb->keysym = keysym;
-	bspwm_memcpy(kb->command, command, cmd_len + 1);
+	memcpy(kb->command, command, cmd_len + 1);
 	return true;
 }
 
@@ -197,7 +196,7 @@ static bool keybind_exec_inproc(const char *command)
 	char buf[MAX_COMMAND];
 	size_t len = strlen(rest);
 	if (len >= sizeof(buf)) return false;
-	bspwm_memcpy(buf, rest, len + 1);
+	memcpy(buf, rest, len + 1);
 
 	#define KB_MAX_ARGS 64
 	char *argv[KB_MAX_ARGS];
@@ -329,7 +328,7 @@ bool keybind_load_config(const char *path)
 					warn("keybind: combo too long (max %zu), skipping.\n",
 					     sizeof(pending_combo) - 1);
 				} else {
-					bspwm_memcpy(pending_combo, p, strlen(p) + 1);
+					memcpy(pending_combo, p, strlen(p) + 1);
 				}
 			}
 		}

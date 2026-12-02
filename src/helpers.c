@@ -36,7 +36,6 @@
 #include <time.h>
 #include "bspwm.h"
 #include "common.h"
-#include "filc.h"
 
 /* Largest gap between chunks read from a FIFO before giving up, and the
  * total time such a read may occupy the event loop. */
@@ -190,7 +189,6 @@ char *read_string(const char *file_path, size_t *tlen)
             }
         }
 
-        filc_check_rw(buf, sizeof(buf));
         ssize_t nb = read(fd, buf, sizeof(buf));
         if (nb < 0) {
             if (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK) {
@@ -230,7 +228,7 @@ char *read_string(const char *file_path, size_t *tlen)
             content = rcontent;
             len = new_len;
         }
-        bspwm_memcpy(content + *tlen, buf, nb);
+        memcpy(content + *tlen, buf, nb);
         *tlen += (size_t) nb;
     }
 
@@ -251,7 +249,7 @@ char *copy_string(char *str, size_t len)
 		perror("Copy string: calloc");
 		return NULL;
 	}
-	bspwm_memcpy(cpy, str, len);
+	memcpy(cpy, str, len);
 	cpy[len] = '\0';
 	return cpy;
 }
@@ -274,9 +272,9 @@ char *mktempfifo(const char *template)
 		return NULL;
 	}
 
-	bspwm_memcpy(fifo_path, runtime_dir, runtime_len);
+	memcpy(fifo_path, runtime_dir, runtime_len);
 	fifo_path[runtime_len] = '/';
-	bspwm_memcpy(fifo_path + runtime_len + 1, template, template_len + 1);
+	memcpy(fifo_path + runtime_len + 1, template, template_len + 1);
 
 	if ((tempfd = mkstemp(fifo_path)) == -1) {
 		free(fifo_path);

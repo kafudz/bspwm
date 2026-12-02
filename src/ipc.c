@@ -46,7 +46,6 @@
 #include "helpers.h"
 #include "messages.h"
 #include "ipc.h"
-#include "filc.h"
 
 #define IPC_IDLE_MS     10
 #define IPC_TIMEOUT_MS  2000
@@ -185,7 +184,6 @@ bool ipc_handle(int fd)
 			c->cap = cap;
 		}
 		/* Leave room for the terminating NUL. */
-		filc_check_rw(c->buf + c->len, c->cap - c->len - 1);
 		ssize_t n = recv(fd, c->buf + c->len, c->cap - c->len - 1, 0);
 		if (n > 0) {
 			c->len += n;

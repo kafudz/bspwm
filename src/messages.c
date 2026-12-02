@@ -48,7 +48,6 @@
 #include "parse.h"
 #include "keybind.h"
 #include "messages.h"
-#include "filc.h"
 
 void handle_message(char *msg, int msg_len, FILE *rsp)
 {
@@ -1339,7 +1338,7 @@ void cmd_rule(char **args, int num, FILE *rsp)
 						if (key_len >= sizeof(key)) {
 							key_len = sizeof(key) - 1;
 						}
-						bspwm_memcpy(key, *args, key_len);
+						memcpy(key, *args, key_len);
 						key[key_len] = '\0';
 						if (!rule_is_consequence_key(key)) {
 							fail(rsp, "rule: Unknown key: '%s'.\n", key);
@@ -1418,7 +1417,7 @@ void cmd_rule(char **args, int num, FILE *rsp)
 						ok = false;
 						break;
 					}
-					bspwm_memcpy(key, *args, key_len);
+					memcpy(key, *args, key_len);
 					key[key_len] = '\0';
 					const char *value = sep + 1;
 
@@ -2492,7 +2491,7 @@ void cmd_keybind(char **args, int num, FILE *rsp)
 		for (int i = 1; i < num; i++) {
 			if (i > 1) cmd_buf[off++] = ' ';
 			size_t arglen = strlen(args[i]);
-			bspwm_memcpy(cmd_buf + off, args[i], arglen);
+			memcpy(cmd_buf + off, args[i], arglen);
 			off += arglen;
 		}
 		cmd_buf[off] = '\0';
@@ -2517,7 +2516,7 @@ void cmd_keybind(char **args, int num, FILE *rsp)
 			if (keybind_table.binds[i].modifiers == modifiers &&
 			    keybind_table.binds[i].keysym == keysym) {
 				/* Shift remaining entries down */
-				bspwm_memmove(&keybind_table.binds[i], &keybind_table.binds[i+1],
+				memmove(&keybind_table.binds[i], &keybind_table.binds[i+1],
 				        (keybind_table.count - i - 1) * sizeof(keybind_t));
 				keybind_table.count--;
 				backend_grab_keys();

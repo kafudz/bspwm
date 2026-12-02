@@ -59,17 +59,6 @@ all: $(WM_BIN) bspc
 debug: CFLAGS += -Og -g
 debug: $(WM_BIN) bspc
 
-# Memory-safe build with the Fil-C compiler (https://fil-c.org). Objects go to
-# their own directory so they never mix with a normal build. libxcb and the
-# other libraries must be Fil-C builds too. See doc/INSTALL.md.
-#
-#   make filc FILC_HOME=/path/to/filc-X.Y-linux-x86_64   (uses build/bin/clang)
-#   make filc FILC=/path/to/fil-c-compiler               (explicit compiler)
-FILC_HOME ?=
-FILC ?= $(if $(FILC_HOME),$(FILC_HOME)/build/bin/clang,filcc)
-filc:
-	$(MAKE) CC=$(FILC) OBJDIR=build/filc all
-
 $(OBJDIR)/%.o: src/%.c Makefile
 	@mkdir -p $(OBJDIR)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -MMD -MP -c -o $@ $<
@@ -131,4 +120,4 @@ doc:
 clean:
 	rm -rf build bspwm bspc
 
-.PHONY: all debug filc install install_cfg uninstall doc clean test
+.PHONY: all debug install install_cfg uninstall doc clean test

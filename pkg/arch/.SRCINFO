@@ -6,6 +6,7 @@ pkgbase = bspwm-kafudz-git
 	arch = x86_64
 	license = BSD-2-Clause
 	makedepends = git
+	makedepends = clang
 	depends = libxcb
 	depends = xcb-util
 	depends = xcb-util-keysyms

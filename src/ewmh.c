@@ -33,6 +33,7 @@
 #include "settings.h"
 #include "tree.h"
 #include "ewmh.h"
+#include "filc.h"
 
 /* ewmh is defined in backend_x11.c */
 
@@ -156,7 +157,7 @@ void ewmh_update_desktop_names(void)
 				names_capacity = new_capacity;
 			}
 
-			memcpy(names + current_pos, d->name, name_len);
+			bspwm_memcpy(names + current_pos, d->name, name_len);
 			current_pos += name_len;
 			names[current_pos++] = '\0';
 			names_size = current_pos;
@@ -303,6 +304,7 @@ static bool read_strut(bspwm_wid_t win, xcb_ewmh_wm_strut_partial_t *s)
 		return false;
 	}
 	uint32_t *v = xcb_get_property_value(reply);
+	filc_check_ro(v, 4 * sizeof(uint32_t));
 	s->left = v[0];
 	s->right = v[1];
 	s->top = v[2];

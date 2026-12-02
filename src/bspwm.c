@@ -55,6 +55,7 @@
 #include "ipc.h"
 #include "bspwm.h"
 #include "backend_x11.h"
+#include "filc.h"
 
 /* Global state */
 int default_screen, screen_width, screen_height;
@@ -181,6 +182,9 @@ int main(int argc, char *argv[])
 				break;
 			case 'v':
 				printf("%s\n", VERSION);
+				if (filc_version() != 0) {
+					fprintf(stderr, "built with Fil-C %u\n", filc_version());
+				}
 				exit(EXIT_SUCCESS);
 				break;
 			case 'c':
@@ -279,7 +283,7 @@ int main(int argc, char *argv[])
 	}
 
 	/* The length was checked against sun_path above. */
-	memcpy(sock_address.sun_path, socket_path, socket_path_len + 1);
+	bspwm_memcpy(sock_address.sun_path, socket_path, socket_path_len + 1);
 
 	/* Always bind a fresh socket, on both a fresh start and a restart.
 	 *

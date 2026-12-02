@@ -9,6 +9,20 @@
 	$ make
 	# make install
 
+# Memory-safe build (Fil-C)
+
+bspwm can be built with [Fil-C](https://fil-c.org), a memory-safe C compiler
+in which every out-of-bounds access panics instead of corrupting memory. With
+the Fil-C toolchain on `PATH` (and Fil-C builds of libxcb, xcb-util*,
+libxkbcommon):
+
+    make filc            # uses FILC=filcc; objects go to build/filc
+
+`src/filc.h` adds explicit range checks at trust boundaries (X property
+data, IPC and rule-command buffers, copies into fixed-size fields). Without
+Fil-C they compile to plain `memcpy`/no-ops, so ordinary builds are
+unaffected. `-DBSPWM_NO_FILC` disables them even when `<stdfil.h>` exists.
+
 # Removal
 
 	# make uninstall

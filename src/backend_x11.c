@@ -49,6 +49,7 @@
 #include "keybind.h"
 #include "pointer.h"
 #include "settings.h"
+#include "filc.h"
 
 /* ------------------------------------------------------------------ */
 /*  X11-specific global state                                         */
@@ -220,7 +221,7 @@ bool backend_get_window_name(bspwm_wid_t win, char *name, size_t len)
 	if (xcb_icccm_get_wm_name_reply(dpy, xcb_icccm_get_wm_name(dpy, win), &reply, NULL) != 1)
 		return false;
 	size_t safe_len = (size_t)reply.name_len < len - 1 ? (size_t)reply.name_len : len - 1;
-	memcpy(name, reply.name, safe_len);
+	bspwm_memcpy(name, reply.name, safe_len);
 	name[safe_len] = '\0';
 	xcb_icccm_get_text_property_reply_wipe(&reply);
 	return true;
@@ -247,7 +248,7 @@ bool backend_get_window_role(bspwm_wid_t win, char *role, size_t len)
 	int value_len = xcb_get_property_value_length(reply);
 	if (value_len > 0) {
 		size_t safe_len = (size_t) value_len < len - 1 ? (size_t) value_len : len - 1;
-		memcpy(role, xcb_get_property_value(reply), safe_len);
+		bspwm_memcpy(role, xcb_get_property_value(reply), safe_len);
 		role[safe_len] = '\0';
 	}
 	free(reply);
@@ -430,7 +431,7 @@ int backend_query_outputs(bspwm_output_info_t *outputs, int max)
 				size_t name_len = xcb_randr_get_output_info_name_length(info);
 				if (name_len > sizeof(o->name) - 1)
 					name_len = sizeof(o->name) - 1;
-				memcpy(o->name, name, name_len);
+				bspwm_memcpy(o->name, name, name_len);
 				o->name[name_len] = '\0';
 
 				count++;

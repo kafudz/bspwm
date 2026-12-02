@@ -6,7 +6,7 @@ endif
 
 CFLAGS  += -std=c99 -D_POSIX_C_SOURCE=200809L -pedantic -Wall -Wextra
 
-all: test_window test_strut_window test_rule_match test_magnet test_jsmn test_geometry test_parse
+all: test_window test_strut_window test_rule_match test_magnet test_jsmn test_geometry test_parse test_filc
 
 test_window: test_window.c
 	$(CC) $(CFLAGS) -o $@ $< -lxcb -lxcb-icccm
@@ -29,7 +29,10 @@ test_geometry: test_geometry.c ../src/geometry.c ../src/geometry.h
 test_parse: test_parse.c ../src/parse.c ../src/parse.h
 	$(CC) $(CFLAGS) -std=$(STD) -o $@ test_parse.c ../src/parse.c
 
+test_filc: test_filc.c ../src/filc.h
+	$(CC) $(CFLAGS) -std=$(STD) -o $@ test_filc.c
+
 clean:
-	$(RM) test_window test_strut_window test_rule_match test_magnet test_jsmn test_geometry test_parse *.o
+	$(RM) test_window test_strut_window test_rule_match test_magnet test_jsmn test_geometry test_parse test_filc *.o
 
 .PHONY: all clean

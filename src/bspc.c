@@ -35,6 +35,7 @@
 #include <errno.h>
 #include "helpers.h"
 #include "common.h"
+#include "filc.h"
 
 #define MAX_ARGS 1024
 #define MSG_CHUNK_SIZE 4096
@@ -113,7 +114,7 @@ int main(int argc, char *argv[])
 		if (sp_len >= sizeof(sock_address.sun_path)) {
 			err("Socket path too long.\n");
 		}
-		memcpy(sock_address.sun_path, sp, sp_len);
+		bspwm_memcpy(sock_address.sun_path, sp, sp_len);
 		sock_address.sun_path[sp_len] = '\0';
 	} else {
 		char *host = NULL;
@@ -170,7 +171,7 @@ int main(int argc, char *argv[])
 			close(fd);
 			continue;
 		}
-		memcpy(addr.sun_path, candidates[i], len);
+		bspwm_memcpy(addr.sun_path, candidates[i], len);
 		if (connect(fd, (struct sockaddr *) &addr, sizeof(addr)) == 0) {
 			sock_fd = fd;
 			break;
@@ -215,7 +216,7 @@ int main(int argc, char *argv[])
 			msg_capacity = new_capacity;
 		}
 
-		memcpy(msg + msg_size, argv[i], arg_len - 1);
+		bspwm_memcpy(msg + msg_size, argv[i], arg_len - 1);
 		msg[msg_size + arg_len - 1] = '\0';
 		msg_size += arg_len;
 	}
@@ -271,6 +272,7 @@ int main(int argc, char *argv[])
 			break;
 		}
 		if (fds[0].revents & POLLIN) {
+			filc_check_rw(rsp, sizeof(rsp) - 1);
 			if ((nb = recv(sock_fd, rsp, sizeof(rsp)-1, 0)) < 0 && errno == EINTR) {
 				continue;
 			}

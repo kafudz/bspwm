@@ -1,5 +1,12 @@
 # Unreleased
 
+### Added
+
+- Fil-C support (`make filc`, `src/filc.h`): explicit range checks at trust
+  boundaries (X property data, IPC/rule/helper read buffers, fixed-size
+  copies). Compiles to plain libc calls without Fil-C. `bspwm -v` reports the
+  Fil-C version on stderr when built with it.
+
 ### Removed
 
 Dead code (no remaining callers, verified by whole-tree reference scan):

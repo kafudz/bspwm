@@ -14,6 +14,7 @@ pkgbase = bspwm-kafudz-git
 	optdepends = sxhkd: keybinding daemon
 	provides = bspwm=1.7.5
 	conflicts = bspwm
+	conflicts = bspwm-kafudz-filc-git
 	source = bspwm::git+https://github.com/kafudz/bspwm.git#branch=master
 	sha256sums = SKIP
 

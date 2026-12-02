@@ -62,7 +62,11 @@ debug: $(WM_BIN) bspc
 # Memory-safe build with the Fil-C compiler (https://fil-c.org). Objects go to
 # their own directory so they never mix with a normal build. libxcb and the
 # other libraries must be Fil-C builds too. See doc/INSTALL.md.
-FILC ?= filcc
+#
+#   make filc FILC_HOME=/path/to/filc-X.Y-linux-x86_64   (uses build/bin/clang)
+#   make filc FILC=/path/to/fil-c-compiler               (explicit compiler)
+FILC_HOME ?=
+FILC ?= $(if $(FILC_HOME),$(FILC_HOME)/build/bin/clang,filcc)
 filc:
 	$(MAKE) CC=$(FILC) OBJDIR=build/filc all
 

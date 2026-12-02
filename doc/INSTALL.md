@@ -16,7 +16,12 @@ in which every out-of-bounds access panics instead of corrupting memory. With
 the Fil-C toolchain on `PATH` (and Fil-C builds of libxcb, xcb-util*,
 libxkbcommon):
 
-    make filc            # uses FILC=filcc; objects go to build/filc
+    make filc FILC_HOME=/path/to/filc-X.Y-linux-x86_64   # objects go to build/filc
+
+`FILC_HOME` is the unpacked [pizfix distribution](https://fil-c.org/install_pizfix)
+(the compiler is `$FILC_HOME/build/bin/clang`); alternatively pass the compiler
+directly with `FILC=...`. Fil-C programs look up their shared libraries in
+`$FILC_HOME/pizfix/lib`, so that tree must stay in place at run time.
 
 `src/filc.h` adds explicit range checks at trust boundaries (X property
 data, IPC and rule-command buffers, copies into fixed-size fields). Without

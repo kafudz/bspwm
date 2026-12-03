@@ -27,6 +27,7 @@
 #include <stdbool.h>
 #include <fcntl.h>
 #include <errno.h>
+#include <limits.h>
 #include <sys/types.h>
 #include <sys/epoll.h>
 #include <string.h>
@@ -188,6 +189,8 @@ pending_rule_t *make_pending_rule(int fd, bspwm_wid_t win, rule_consequence_t *c
 	pr->fd = fd;
 	pr->win = win;
 	pr->csq = csq;
+	long long now = monotonic_ms();
+	pr->deadline = (now >= 0) ? now + PENDING_RULE_TIMEOUT_MS : -1;
 	return pr;
 }
 
@@ -253,6 +256,14 @@ void postpone_event(pending_rule_t *pr, void *evt)
 	if (eq == NULL) {
 		return;
 	}
+	/* Bounded: a window that keeps sending events while its rule is pending
+	 * must not grow this queue without limit. Property/hint events dropped
+	 * here are re-derived when the window is managed. */
+	if (pr->event_count >= PENDING_RULE_MAX_EVENTS) {
+		free(eq);
+		return;
+	}
+	pr->event_count++;
 	if (pr->event_tail == NULL) {
 		pr->event_head = pr->event_tail = eq;
 	} else {
@@ -262,6 +273,44 @@ void postpone_event(pending_rule_t *pr, void *evt)
 	}
 }
 
+/* Epoll timeout (ms) until the nearest pending-rule deadline; -1 for none. */
+int pending_rule_timeout(void)
+{
+	long long next = -1;
+	for (pending_rule_t *pr = pending_rule_head; pr != NULL; pr = pr->next) {
+		if (pr->deadline >= 0 && (next < 0 || pr->deadline < next)) {
+			next = pr->deadline;
+		}
+	}
+	if (next < 0) {
+		return -1;
+	}
+	long long now = monotonic_ms();
+	if (now < 0) {
+		return -1;
+	}
+	long long d = next - now;
+	if (d <= 0) {
+		return 0;
+	}
+	return d > INT_MAX ? INT_MAX : (int) d;
+}
+
+/* First pending rule whose deadline has passed, or NULL. */
+pending_rule_t *next_expired_pending_rule(void)
+{
+	long long now = monotonic_ms();
+	if (now < 0) {
+		return NULL;
+	}
+	for (pending_rule_t *pr = pending_rule_head; pr != NULL; pr = pr->next) {
+		if (pr->deadline >= 0 && now >= pr->deadline) {
+			return pr;
+		}
+	}
+	return NULL;
+}
+
 event_queue_t *make_event_queue(void *evt)
 {
     if (!evt) return NULL;
@@ -269,8 +318,12 @@ event_queue_t *make_event_queue(void *evt)
     event_queue_t *eq = calloc(1, sizeof(event_queue_t));
     if (!eq) return NULL;
 
-    /* Copy up to 64 bytes of event data (fits an xcb event) */
-    memcpy(eq->data, evt, sizeof(eq->data));
+    /* xcb hands out events as exactly sizeof(xcb_generic_event_t) (32) bytes.
+     * Copying sizeof(eq->data) (64) read 32 bytes past the end of the event's
+     * heap block. The rest of eq->data stays zeroed from calloc(). */
+    _Static_assert(sizeof(xcb_generic_event_t) <= sizeof(eq->data),
+                   "event_queue_t::data must hold an xcb event");
+    memcpy(eq->data, evt, sizeof(xcb_generic_event_t));
 
     eq->prev = eq->next = NULL;
     return eq;

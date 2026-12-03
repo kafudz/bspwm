@@ -381,7 +381,7 @@ struct stacking_list_t {
  * On X11 this holds a copy of the raw xcb_generic_event_t. */
 typedef struct event_queue_t event_queue_t;
 struct event_queue_t {
-	uint8_t data[64]; /* large enough for an xcb event */
+	uint8_t data[64]; /* holds a copy of one 32-byte xcb event */
 	event_queue_t *prev;
 	event_queue_t *next;
 };
@@ -440,6 +440,8 @@ struct pending_rule_t {
 	rule_consequence_t *csq;
 	event_queue_t *event_head;
 	event_queue_t *event_tail;
+	unsigned int event_count;  /* queued events, capped (see rule.h) */
+	long long deadline;        /* monotonic ms after which we stop waiting, -1: never */
 	pending_rule_t *prev;
 	pending_rule_t *next;
 };

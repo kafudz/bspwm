@@ -19,6 +19,19 @@ Dead code (no remaining callers, verified by whole-tree reference scan):
 Stability:
 - The `SIGCHLD` handler now preserves `errno` across `waitpid()`.
 - `x11_setup_randr()` no longer dereferences a NULL extension reply.
+- Postponed events (windows waiting on `external_rules_command`) were copied
+  with a 64-byte `memcpy` from 32-byte xcb events, reading 32 bytes past the
+  end of every event's heap block. Only the 32 bytes xcb provides are copied.
+- A hung `external_rules_command` left its window unmanaged forever and let the
+  window's queued events, fd and pending entry grow without bound. A pending
+  rule now times out after 5 s (the window is managed without the answer) and
+  queues at most 256 events; the `epoll_wait()` timeout accounts for it, so
+  there is no polling and no busy loop.
+- `backend_query_outputs()` left the pipelined RandR output replies it did not
+  read queued inside xcb when the output array filled up; they are discarded.
+- `restore` no longer passes a NULL string to the value parsers when an
+  allocation fails.
+- `motion_notify` restores `auto_raise` instead of forcing it to true.
 
 Protocol and IPC:
 - A raw client that shuts down its write side without sending bspc's trailing

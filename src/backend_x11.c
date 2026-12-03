@@ -411,7 +411,8 @@ int backend_query_outputs(bspwm_output_info_t *outputs, int max)
 	free(gpo);
 
 	int count = 0;
-	for (int i = 0; i < len && count < max; i++) {
+	int i = 0;
+	for (; i < len && count < max; i++) {
 		xcb_randr_get_output_info_reply_t *info =
 			xcb_randr_get_output_info_reply(dpy, cookies[i], NULL);
 		if (!info) continue;
@@ -439,6 +440,13 @@ int backend_query_outputs(bspwm_output_info_t *outputs, int max)
 		}
 		free(info);
 	}
+
+	/* Every request was pipelined up front. If the loop stopped early (the
+	 * caller's array filled up), the remaining replies were never read, and
+	 * xcb keeps an unread reply queued for the life of the connection: one
+	 * leak per skipped output on every RandR change. Discard them. */
+	for (; i < len; i++)
+		xcb_discard_reply(dpy, cookies[i].sequence);
 
 	free(sres);
 	return count;

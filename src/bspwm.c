@@ -161,6 +161,47 @@ static void preserve_state_file(const char *state_path)
 	fclose(src);
 }
 
+/* Manage the window a pending rule was waiting for, replay the events that
+ * arrived meanwhile, and drop the entry. Used both when the rule command has
+ * answered and when it ran out of time. */
+static void service_pending_rule(pending_rule_t *pr)
+{
+	if (manage_window(pr->win, pr->csq, pr->fd)) {
+		for (event_queue_t *eq = pr->event_head; eq != NULL; eq = eq->next) {
+			handle_event(eq->data);
+		}
+	}
+	remove_pending_rule(pr);
+}
+
+/* A rules command that hangs must not keep its window unmanaged (and its
+ * events queued) forever: once the deadline passes, manage the window with
+ * whatever the command managed to say. Each pass removes the entry it
+ * handles, so this cannot spin, and it restarts from the list head because
+ * replayed events may remove other pending entries. */
+static void expire_pending_rules(void)
+{
+	pending_rule_t *pr;
+	while ((pr = next_expired_pending_rule()) != NULL) {
+		warn("External rules command timed out for window 0x%08X.\n", pr->win);
+		service_pending_rule(pr);
+	}
+}
+
+/* epoll_wait() timeout: the sooner of the IPC and pending-rule deadlines. */
+static int loop_timeout(void)
+{
+	int ipc = ipc_timeout();
+	int rule = pending_rule_timeout();
+	if (ipc < 0) {
+		return rule;
+	}
+	if (rule < 0) {
+		return ipc;
+	}
+	return ipc < rule ? ipc : rule;
+}
+
 int main(int argc, char *argv[])
 {
 	char socket_path[MAXLEN] = {0};
@@ -410,7 +451,7 @@ int main(int argc, char *argv[])
 
 		backend_flush();
 
-		int nfds = epoll_wait(epoll_fd, ep_events, MAX_EPOLL_EVENTS, ipc_timeout());
+		int nfds = epoll_wait(epoll_fd, ep_events, MAX_EPOLL_EVENTS, loop_timeout());
 		if (nfds == -1) {
 			if (errno == EINTR)
 				continue;
@@ -418,6 +459,7 @@ int main(int argc, char *argv[])
 		}
 
 		ipc_expire();
+		expire_pending_rules();
 
 		for (int i = 0; i < nfds; i++) {
 			int fd = ep_events[i].data.fd;
@@ -428,12 +470,7 @@ int main(int argc, char *argv[])
 			while (pr != NULL) {
 				pending_rule_t *next = pr->next;
 				if (pr->fd == fd) {
-					if (manage_window(pr->win, pr->csq, pr->fd)) {
-						for (event_queue_t *eq = pr->event_head; eq != NULL; eq = eq->next) {
-							handle_event(eq->data);
-						}
-					}
-					remove_pending_rule(pr);
+					service_pending_rule(pr);
 					handled = true;
 					break;
 				}

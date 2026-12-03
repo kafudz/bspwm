@@ -42,7 +42,7 @@
 #define READ_STRING_TIMEOUT_MS   5000
 #define READ_STRING_DEADLINE_MS  30000
 
-static long long monotonic_ms(void)
+long long monotonic_ms(void)
 {
     struct timespec ts;
     if (clock_gettime(CLOCK_MONOTONIC, &ts) == -1) {

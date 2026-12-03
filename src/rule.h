@@ -28,6 +28,13 @@
 #define MATCH_ANY  "*"
 #define CSQ_BLK    " =,\n"
 
+/* How long a window may wait for `external_rules_command` before it is managed
+ * without the answer, and how many of its events are queued meanwhile. A hung
+ * rules script otherwise leaves the window unmanaged forever and lets its
+ * event queue (and the fd, and the pending entry) grow without bound. */
+#define PENDING_RULE_TIMEOUT_MS  5000
+#define PENDING_RULE_MAX_EVENTS  256
+
 rule_t *make_rule(void);
 void add_rule(rule_t *r);
 void remove_rule(rule_t *r);
@@ -38,6 +45,8 @@ pending_rule_t *make_pending_rule(int fd, bspwm_wid_t win, rule_consequence_t *c
 void add_pending_rule(pending_rule_t *pr);
 void remove_pending_rule(pending_rule_t *pr);
 void postpone_event(pending_rule_t *pr, void *evt);
+int pending_rule_timeout(void);
+pending_rule_t *next_expired_pending_rule(void);
 event_queue_t *make_event_queue(void *evt);
 void _apply_window_type(bspwm_wid_t win, bspwm_window_type_t type, rule_consequence_t *csq);
 void _apply_window_state(bspwm_wid_t win, rule_consequence_t *csq);

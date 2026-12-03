@@ -331,7 +331,9 @@ bool restore_state(const char *file_path)
 	} else if (keyeq(#k, *t, json)) { \
 		(*t)++; \
 		char *val = copy_string(json + (*t)->start, (*t)->end - (*t)->start); \
-		f(val, p); \
+		if (val != NULL) { \
+			f(val, p); \
+		} \
 		free(val);
 
 #define RESTORE_BOOL(k, p)  RESTORE_ANY(k, p, parse_bool)

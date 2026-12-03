@@ -465,6 +465,7 @@ void motion_notify(void *evt)
 	bool pfm = pointer_follows_monitor;
 	pointer_follows_focus = false;
 	pointer_follows_monitor = false;
+	bool saved_auto_raise = auto_raise;
 	auto_raise = false;
 
 	if (locate_window(win, &loc)) {
@@ -483,7 +484,7 @@ void motion_notify(void *evt)
 
 	pointer_follows_focus = pff;
 	pointer_follows_monitor = pfm;
-	auto_raise = true;
+	auto_raise = saved_auto_raise;
 }
 
 void handle_state(monitor_t *m, desktop_t *d, node_t *n, uint32_t state, unsigned int action)

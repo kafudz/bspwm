@@ -103,6 +103,10 @@ void add_subscriber(subscriber_list_t *sb)
 		perror("add_subscriber");
 		return;
 	}
+	if (sb->stream == NULL) {
+		remove_subscriber(sb);
+		return;
+	}
 	if (subscribe_head == NULL) {
 		subscribe_head = subscribe_tail = sb;
 	} else {
